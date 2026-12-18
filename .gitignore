@@ -1,12 +1,44 @@
-# Ignore model binaries
-models/
-
-.idea/
-
-# Ignore virtual environment and Python cache
-.venv/
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 
-# Ignore output images
-*.jpg
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+tmp/
+*.tmp
+uploads/
+
+# Datasets and model weights (distributed via GitHub Releases)
+data/
+datasets/
+models/*.pkl
+
+# Source photos for the example images
+new *.jpg
