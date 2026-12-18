@@ -127,8 +127,14 @@ docker run -p 7860:7860 caninesense
 
 ## License
 
-The source code is released under the [MIT License](LICENSE). Model weights and datasets have their own terms. See the dataset pages linked above.
+This project is licensed under the **PolyForm Noncommercial License 1.0.0**. See [LICENSE](LICENSE) for the full text.
 
+You are free to use, modify, and share this software for personal projects, research, education, and other noncommercial purposes. **Commercial use is not permitted** without a separate license.
+
+For commercial licensing, contact: singhalmohitraj2@gmail.com
+
+### Third-party assets
+The dataset, pretrained model weights, and example images used in this project may be governed by their own licenses. The PolyForm license above applies only to the original code in this repository.
 ## Acknowledgements
 
 - [fastai](https://github.com/fastai/fastai) and [timm](https://github.com/huggingface/pytorch-image-models) for the ConvNeXt-Tiny backbone and training loop.
