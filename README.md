@@ -64,27 +64,49 @@ tests/                Automated pytest suite
 models/               NOT committed: place the .pkl files here (see below)
 ```
 
+
 ## Setup
 
-Use **Python 3.11** everywhere (local venv, [Dockerfile](Dockerfile), and [modal_app.py](modal_app.py)). The dependencies are pinned to a tested Python 3.11 set.
+Use **Python 3.11** everywhere (local virtual environment, [Dockerfile](Dockerfile), and [modal_app.py](modal_app.py)). Dependencies are pinned to a tested Python 3.11 configuration.
 
 ```bash
 git clone https://github.com/MohitAgarwal17/CanineSense.git
 cd CanineSense
-
-# Create a Python 3.11 virtual environment
-# Windows:
-py -3.11 -m venv .venv
-.venv\Scripts\activate
-# macOS / Linux:
-# python3.11 -m venv .venv
-# source .venv/bin/activate
-
-# Windows / Linux (CPU-only PyTorch to avoid multi-GB CUDA downloads):
-pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-# macOS: skip the --index-url line above and run `pip install -r requirements.txt` directly.
 ```
+
+### Create and activate a virtual environment
+
+**Windows (PowerShell)**
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+```
+
+### Install dependencies
+
+**Windows / Linux (CPU-only PyTorch to avoid multi-GB CUDA downloads)**
+
+```bash
+python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+```
+
+**macOS**
+
+Skip the CPU-only PyTorch installation command above and run:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
 
 ### Model weights
 
