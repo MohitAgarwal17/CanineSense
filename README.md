@@ -1,82 +1,136 @@
-# CanineSense - A Dog Emotion Recognition Model
+# CanineSense — Explainable Dog Emotion Classification
 
-A two-stage computer vision pipeline that first checks whether an image contains a dog, then
-classifies the dog's emotion (angry / happy / relaxed / sad), and explains the prediction with
-Grad-CAM++ visual attention maps.
+**Live demo:** https://mohit17--caninesense-emotion.us-east.modal.run/
+*(The demo runs on a serverless container that sleeps when idle, so the first request may take a while.)*
 
-**Pipeline:** `image → dog-or-not gate → emotion classifier → Grad-CAM++ explanation`
+CanineSense is a two-stage computer vision pipeline. It first checks whether an image contains a dog, then classifies the dog's facial expression (angry / happy / relaxed / sad), and finally shows where the model looked using Grad-CAM++ attention heatmaps.
+
+**Pipeline:** `image → reflect-pad to 400×400 → dog-or-not gate → emotion classifier (top 2) → Grad-CAM++ heatmap + 3×3 attention summary`
+
+> **Important:** CanineSense is an experimental research project and is not fully accurate. Predictions are estimates from static photos. They do **not** prove a dog's internal emotional state, must not replace advice from a veterinarian or behaviour specialist, and must **never** be used to decide whether a dog is safe to approach.
 
 ## Results
 
 | Model | Architecture | Metric | Score |
-|---|---|---|---|
-| Dog-or-Not gate | ConvNeXt Tiny (fastai) | Test accuracy | 99.86% |
-| Emotion Classifier | ConvNeXt Tiny (fastai, two-phase fine-tune + TTA) | Weighted F1 (4-class) | 94% |
+| ----- | ------------ | ------ | ----- |
+| Dog-or-Not gate | ConvNeXt-Tiny (fastai + timm) | Test accuracy | 99.86% (5,018 of 5,025 images) |
+| Emotion classifier | ConvNeXt-Tiny (fastai + timm), two-phase fine-tune | Test accuracy, no TTA | 92.75% (550 of 593 images) |
+| Emotion classifier | same, with test-time augmentation (TTA) | Test accuracy / weighted F1 (4 classes) | 94% / 0.94 |
 
-Both models are trained with `fastai`'s `vision_learner` on top of `timm`'s `convnext_tiny`,
-using `fp16` training, label smoothing (emotion model), and a frozen→unfrozen two-phase
-fine-tuning schedule for the emotion model.
+All figures come from a single held-out test split of each dataset. Real-world photos (different lighting, breeds, crops, or mixed expressions) may perform noticeably worse. See the notebooks for the exact training and evaluation protocol.
+
+Both models are trained with fastai's `vision_learner` on timm's `convnext_tiny` using `fp16`. The emotion model also uses label smoothing and a frozen-then-unfrozen two-phase fine-tuning schedule.
 
 ## Datasets
 
-- **Dog vs Not-Dog** — [`danielshanbalico/dog-vs-not-dog`](https://www.kaggle.com/datasets/danielshanbalico/dog-vs-not-dog) on Kaggle. Used to train the gating model that filters non-dog images before emotion inference.
-- **Dog Emotion Dataset (cleaned)** — [`mohitagarwal17/dog-emotion-datasetcleaned-version`](https://www.kaggle.com/datasets/mohitagarwal17/dog-emotion-datasetcleaned-version) on Kaggle. ~4,000 images across 4 classes (angry, happy, relaxed, sad), published and maintained by me.
+- **Dog vs Not-Dog** (25,124 images): [`danielshanbalico/dog-vs-not-dog`](https://www.kaggle.com/datasets/danielshanbalico/dog-vs-not-dog) on Kaggle. Trains the gate that rejects non-dog uploads. See the dataset page for its license.
+- **Dog Emotion (cleaned)** (3,948 images: angry 981, happy 992, relaxed 991, sad 984): [`mohitagarwal17/dog-emotion-datasetcleaned-version`](https://www.kaggle.com/datasets/mohitagarwal17/dog-emotion-datasetcleaned-version) on Kaggle, curated and maintained by the author.
 
-## Explainability (XAI)
+## Explainability
 
-The emotion model's predictions are explained using **Grad-CAM++**, targeting the last block of
-the final ConvNeXt stage. The heatmap is additionally summarized into a human-readable
-explanation by bucketing attention into a 3×3 spatial grid (e.g. "predicted 'happy' primarily
-based on the center (nose/mouth) region, consistent with an open mouth or relaxed tongue").
+Emotion predictions are explained with **Grad-CAM++**, targeting the last block of the final ConvNeXt stage. The heatmap is also summarised by bucketing attention into a 3×3 spatial grid, for example "mostly the centre (nose/mouth) region". A heatmap shows where the model looked, not why it made its decision.
+
+## Web app
+
+The app is built with Starlette and Jinja2.
+
+- Upload a JPG, PNG, or WEBP photo (up to 10 MB), or click one of the example images.
+- See the dog-verification result, the top two predicted expressions with confidence scores, the Grad-CAM++ overlay, and the 3×3 attention summary.
+- Upload checks, rate limiting, and security headers are implemented in `app.py`.
+
+### Privacy and limitations
+
+- Uploads are written to a temporary file for inference and deleted immediately afterwards. The app does not store images.
+- Please do not upload photos of people.
+- The model chooses among four classes only, so any dog photo gets one of them even when the real state is something else (for example fear or anxiety).
+- The live site has a [Privacy Notice](https://mohit17--caninesense-emotion.us-east.modal.run/privacy) and [Terms of Use](https://mohit17--caninesense-emotion.us-east.modal.run/terms).
 
 ## Repository structure
 
 ```
-notebooks/    training + experimentation notebooks (source of truth for how the models were trained)
-src/          reusable, cleaned-up Python modules used by the inference pipeline
-examples/     a handful of small sample images for demoing the pipeline
-models/       NOT committed — populated locally via src/download_models.py
+app.py            Starlette web app (routes, upload validation, /api/predict)
+modal_app.py      Modal serverless deployment entrypoint
+Dockerfile        Container build (port 7860)
+requirements.txt  Pinned runtime dependencies
+requirements-dev.txt  Test dependencies
+notebooks/        Training and Grad-CAM++ notebooks (source of truth for how the models were trained)
+src/              Inference pipeline: dog gate, emotion classifier, Grad-CAM++, preprocessing, model loading
+templates/        Jinja2 pages: index, privacy, terms
+static/           CSS, JavaScript, and images (including example photos)
+tests/            Automated pytest suite
+models/           NOT committed: place the .pkl files here (see below)
 ```
 
 ## Setup
 
+Use **Python 3.11** everywhere (local venv, [Dockerfile](Dockerfile), and [modal_app.py](modal_app.py)). The dependencies are pinned to a tested Python 3.11 set.
+
 ```bash
-git clone <repo-url>
-cd dog-emotion-recognition
+git clone https://github.com/MohitAgarwal17/CanineSense.git
+cd CanineSense
+
+# Create a Python 3.11 virtual environment
+# Windows:
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+# macOS / Linux:
+# python3.11 -m venv .venv
+# source .venv/bin/activate
+
+# Windows / Linux (CPU-only PyTorch to avoid multi-GB CUDA downloads):
+pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-python src/download_models.py   # fetches .pkl weights from GitHub Releases
+# macOS: skip the --index-url line above and run `pip install -r requirements.txt` directly.
 ```
 
-## Usage
+### Model weights
 
-```python
-from src.pipeline import predict
+The weights are not stored in the git history. Download `dog_or_not_convnext_tiny.pkl` and `emotion_convnext_tiny_94f1_tta.pkl` from the [latest GitHub Release](https://github.com/MohitAgarwal17/CanineSense/releases) and put both in the `models/` folder.
 
-result = predict("examples/sample_images/some_dog.jpg")
-print(result)
-# {'is_dog': True, 'emotion': 'happy', 'confidence': 96.3, 'explanation': '...'}
+> **Security note:** `.pkl` files can execute code when loaded. Only use weights from this repository's official Release.
+
+## Run locally
+
+```bash
+python app.py
 ```
 
-## Model weights
+Open http://127.0.0.1:8000. Set the `PORT` environment variable to use another port.
 
-Model weights are **not stored in git history** — they're distributed as
-[GitHub Release](../../releases) assets and pulled on demand by `src/download_models.py`, to
-keep the repository small and avoid large-file history bloat.
+Quick CLI check of the pipeline: `python test_setup.py`
 
-| File | Size | Source |
-|---|---|---|
-| `dog_or_not_convnext_tiny.pkl` | ~fastai learner export | GitHub Release / Kaggle Models |
-| `emotion_convnext_tiny_94f1_tta.pkl` | ~fastai learner export | GitHub Release / Kaggle Models |
+## Tests
 
-## Notes on preprocessing consistency
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -v
+```
 
-Both training and inference use identical preprocessing: reflect-pad to a square, resize to
-400×400, then normalize with ImageNet mean/std. This is implemented once in
-`src/preprocessing.py` and reused by every entry point (training dataloaders, batch evaluation,
-and Grad-CAM) to avoid train/inference skew.
+Some tests run live inference and need the model files in `models/`.
 
+## Deployment
+
+**Modal (serverless):** `modal_app.py` defines a 2 vCPU / 3 GB container that preloads both models and scales to zero when idle. Check Modal's current pricing and set a spend limit in your workspace billing settings.
+
+```bash
+pip install modal
+modal setup
+modal deploy modal_app.py
+```
+
+**Docker:** put the model files in `models/` first, because the build copies them into the image.
+
+```bash
+docker build -t caninesense .
+docker run -p 7860:7860 caninesense
+```
+
+## License
+
+The source code is released under the [MIT License](LICENSE). Model weights and datasets have their own terms. See the dataset pages linked above.
 
 ## Acknowledgements
 
-- [fastai](https://github.com/fastai/fastai) / [timm](https://github.com/huggingface/pytorch-image-models) for the ConvNeXt Tiny backbone and training loop.
+- [fastai](https://github.com/fastai/fastai) and [timm](https://github.com/huggingface/pytorch-image-models) for the ConvNeXt-Tiny backbone and training loop.
 - [pytorch-grad-cam](https://github.com/jacobgil/pytorch-grad-cam) for the Grad-CAM++ implementation.
+- [Starlette](https://www.starlette.io/) for the web framework and [Modal](https://modal.com/) for serverless hosting.
