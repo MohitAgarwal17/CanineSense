@@ -127,7 +127,7 @@ docker run -p 7860:7860 caninesense
 
 ## License
 
-This project is licensed under the **PolyForm Noncommercial License 1.0.0**. See [LICENSE](LICENSE) for the full text.
+This project is licensed under the **PolyForm Noncommercial License 1.0.0**. See [LICENSE](LICENSE.md) for the full text.
 
 You are free to use, modify, and share this software for personal projects, research, education, and other noncommercial purposes. **Commercial use is not permitted** without a separate license.
 
