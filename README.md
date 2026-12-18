@@ -127,7 +127,7 @@ Quick CLI check of the pipeline: `python test_setup.py`
 ## Tests
 
 ```bash
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
