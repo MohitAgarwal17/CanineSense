@@ -48,17 +48,20 @@ The app is built with Starlette and Jinja2.
 ## Repository structure
 
 ```
-app.py            Starlette web app (routes, upload validation, /api/predict)
-modal_app.py      Modal serverless deployment entrypoint
-Dockerfile        Container build (port 7860)
-requirements.txt  Pinned runtime dependencies
+app.py                Starlette web app (routes, upload validation, /api/predict)
+modal_app.py          Modal serverless deployment entrypoint
+Dockerfile            Container build (port 7860)
+requirements.txt      Pinned runtime dependencies
 requirements-dev.txt  Test dependencies
-notebooks/        Training and Grad-CAM++ notebooks (source of truth for how the models were trained)
-src/              Inference pipeline: dog gate, emotion classifier, Grad-CAM++, preprocessing, model loading
-templates/        Jinja2 pages: index, privacy, terms
-static/           CSS, JavaScript, and images (including example photos)
-tests/            Automated pytest suite
-models/           NOT committed: place the .pkl files here (see below)
+pytest.ini            Pytest testpaths configuration
+test_setup.py         Quick CLI pipeline check script
+LICENSE.md            PolyForm Noncommercial License 1.0.0
+notebooks/            Training and Grad-CAM++ notebooks (source of truth for how the models were trained)
+src/                  Inference pipeline: dog gate, emotion classifier, Grad-CAM++, preprocessing, model loading
+templates/            Jinja2 pages: index, privacy, terms
+static/               CSS, JavaScript, and images (including example photos)
+tests/                Automated pytest suite
+models/               NOT committed: place the .pkl files here (see below)
 ```
 
 ## Setup
@@ -127,14 +130,22 @@ docker run -p 7860:7860 caninesense
 
 ## License
 
-This project is licensed under the **PolyForm Noncommercial License 1.0.0**. See [LICENSE](LICENSE.md) for the full text.
+This project is licensed under the **PolyForm Noncommercial License 1.0.0**. See [LICENSE.md](LICENSE.md) for the full text.
 
 You are free to use, modify, and share this software for personal projects, research, education, and other noncommercial purposes. **Commercial use is not permitted** without a separate license.
 
 For commercial licensing, contact: singhalmohitraj2@gmail.com
 
-### Third-party assets
-The dataset, pretrained model weights, and example images used in this project may be governed by their own licenses. The PolyForm license above applies only to the original code in this repository.
+### Third-party assets and licensing
+
+The PolyForm Noncommercial License 1.0.0 applies only to the original source code in this repository. Third-party datasets, pretrained model components, dependencies, and example images remain subject to their respective licences and terms.
+
+- **Dog vs Not-Dog dataset:** [Kaggle dataset](https://www.kaggle.com/datasets/danielshanbalico/dog-vs-not-dog). Refer to the original dataset page for licensing and attribution requirements.
+- **Dog Emotion dataset:** [Kaggle dataset](https://www.kaggle.com/datasets/mohitagarwal17/dog-emotion-datasetcleaned-version). Refer to the dataset page for its applicable terms.
+- **Pretrained model components:** ConvNeXt-Tiny and associated pretrained weights are subject to their respective upstream licences.
+- **Dependencies:** Each third-party package retains its own licence.
+- **Released model weights:** The trained model files distributed through GitHub Releases should not be assumed to have independent commercial-use permissions. Contact the repository owner for clarification or commercial licensing.
+
 ## Acknowledgements
 
 - [fastai](https://github.com/fastai/fastai) and [timm](https://github.com/huggingface/pytorch-image-models) for the ConvNeXt-Tiny backbone and training loop.

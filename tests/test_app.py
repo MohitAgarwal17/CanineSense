@@ -56,14 +56,16 @@ def test_homepage_renders_required_content_and_security_headers() -> None:
         "liquid-heart-btn",
         "tilt-card",
         "origin-menu",
+        "PolyForm Noncommercial 1.0.0",
     ]
     for snippet in expected:
         assert snippet in html, f"Missing expected content: {snippet}"
 
-    # Verify hold-to-clear, Google Fonts, and internal .pkl filenames were removed
+    # Verify hold-to-clear, Google Fonts, MIT license, and internal .pkl filenames were removed
     assert "Hold to Clear" not in html
     assert "btn-hold" not in html
     assert "fonts.googleapis.com" not in html
+    assert "MIT License" not in html
     assert ".pkl" not in html
 
 
@@ -75,7 +77,10 @@ def test_legal_and_robots_routes() -> None:
         resp = client.get(path)
         assert resp.status_code == 200
         assert title_text in resp.text
+        assert "MIT License" not in resp.text
         assert resp.headers["X-Content-Type-Options"] == "nosniff"
+        if path == "/terms":
+            assert "PolyForm Noncommercial License 1.0.0" in resp.text
 
     robots = client.get("/robots.txt")
     assert robots.status_code == 200
