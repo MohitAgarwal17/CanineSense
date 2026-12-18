@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CanineSense — Explainable Dog Emotion Classification</title>
+  <meta
+    name="description"
+    content="Making canine emotion recognition more interpretable through deep learning and explainable AI."
+  />
+  <meta property="og:title" content="CanineSense — Explainable Dog Emotion Classification" />
+  <meta
+    property="og:description"
+    content="Explore dog facial expression classification across four categories with Grad-CAM++ attention heatmaps."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/static/images/hero_gradcam.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg?v=2" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=2" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-paw" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="7" cy="8.5" r="2.2" />
+            <circle cx="12" cy="6.5" r="2.2" />
+            <circle cx="17" cy="8.5" r="2.2" />
+            <circle cx="5" cy="13.5" r="2" />
+            <path d="M12 11c-3.3 0-5.8 2.4-5.8 5.2 0 1.8 1.5 3.1 3.3 2.9 1-.1 1.7-.4 2.5-.4s1.5.3 2.5.4c1.8.2 3.3-1.1 3.3-2.9 0-2.8-2.5-5.2-5.8-5.2z" />
+          </svg>
+        </span>
+        <span>{{ brand }}</span>
+      </a>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobileMenuBtn"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        Menu
+      </button>
+
+      <!-- 7. Origin aware menu -->
+      <ul class="nav-links origin-menu" id="primaryNav">
+        <li><a href="#detect">Try Detector</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#examples">Examples</a></li>
+        <li><a href="#research">Research</a></li>
+        <li>
+          <a href="{{ github_url }}" target="_blank" rel="noopener noreferrer" class="nav-cta">
+            GitHub
+          </a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Explainable Canine Vision</span>
+          <h1>Understand the Expressions. Explore the Emotions.</h1>
+          <p class="lead">
+            CanineSense uses deep learning and explainable AI to explore canine emotional expressions through computer vision.
+          </p>
+          <div class="btn-row">
+            <!-- 3. Magnetic button -->
+            <a href="#detect" class="btn btn-primary btn-magnetic">Analyze a Dog Photo</a>
+            <a href="#how-it-works" class="btn btn-secondary">How It Works</a>
+          </div>
+
+          <div class="hero-highlights">
+            <div>
+              <strong>Dog Verification Gate</strong>
+              <span>99.86% dog / not-dog check</span>
+            </div>
+            <div>
+              <strong>ConvNeXt-Tiny</strong>
+              <span>94% accuracy with TTA</span>
+            </div>
+            <div>
+              <strong>Grad-CAM++ Reasoning</strong>
+              <span>Visual heatmap + 3&times;3 grid</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. Velocity tilt -->
+        <div class="hero-card tilt-card">
+          <div class="hero-card-top">
+            <span>Model Output Example &middot; Happy Labrador</span>
+            <span class="status-pill sage">Verified: Happy (94.7%)</span>
+          </div>
+          <div class="hero-pair">
+            <div>
+              <div class="hero-frame">
+                <img
+                  src="/static/images/hero_input.png?v=2"
+                  alt="Yellow Labrador Retriever input portrait resized for model inference."
+                />
+              </div>
+              <div class="hero-frame-label">
+                <span>Model Input (400&times;400)</span>
+                <span>Original</span>
+              </div>
+            </div>
+            <div>
+              <div class="hero-frame">
+                <img
+                  src="/static/images/hero_gradcam.png?v=2"
+                  alt="Real Grad-CAM++ heatmap highlighting the Labrador's open mouth and relaxed tongue."
+                />
+              </div>
+              <div class="hero-frame-label">
+                <span>Grad-CAM++ Overlay</span>
+                <span>64.5% lower-mouth focus</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-card-foot">
+            <span>Attention focused on the open mouth &amp; tongue region (35.7% lower-center, 28.8% lower-left) rather than background foliage.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Emotion Detection (Centrepiece) -->
+    <section id="detect" class="band-warm">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Live PyTorch &amp; fastai Inference</span>
+          <h2>Emotion Detection</h2>
+          <p class="lead">
+            Upload a static dog photograph or choose an example below to run dog verification, top-two category estimates, a Grad-CAM++ attention heatmap, and a summary of where the model looked.
+          </p>
+        </div>
+
+        <div class="detector-grid">
+          <!-- Upload & Examples -->
+          <div class="panel">
+            <div
+              class="dropzone"
+              id="dropzone"
+              tabindex="0"
+              role="button"
+              aria-label="Upload a dog image by clicking or dragging and dropping"
+            >
+              <input
+                type="file"
+                id="fileInput"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                hidden
+              />
+              <p class="dropzone-title">Drag and drop a dog photo here, or click to upload</p>
+              <p class="dropzone-sub">
+                Supports static JPG, PNG, and WEBP images up to 10 MB.
+              </p>
+            </div>
+
+            <div class="preview-box" id="previewBox">
+              <div class="preview-empty" id="previewEmpty">
+                No photo selected yet. Upload an image above or pick an example below.
+              </div>
+              <img id="previewImage" alt="Selected upload preview" hidden />
+            </div>
+
+            <div class="file-meta-bar">
+              <span id="fileMetaName">No file loaded</span>
+              <span id="fileMetaSize">&mdash;</span>
+            </div>
+
+            <div class="btn-row detector-actions" style="margin-top: 14px;">
+              <!-- 3. Magnetic button + 6. Button to progress -->
+              <button type="button" class="btn btn-primary btn-magnetic btn-progress" id="analyzeBtn" disabled>
+                <span class="btn-progress-fill" id="analyzeProgressFill"></span>
+                <span class="btn-progress-label" id="analyzeBtnLabel">Analyze Photo</span>
+              </button>
+
+              <!-- Standard accessible Clear button (replaces hold-to-confirm) -->
+              <button type="button" class="btn btn-secondary" id="clearBtn" disabled>
+                Clear
+              </button>
+            </div>
+
+            <!-- Non-blocking Undo banner after clearing -->
+            <div class="undo-banner" id="undoClearBanner" hidden role="status">
+              <span>Photo and results cleared.</span>
+              <button type="button" class="undo-btn" id="undoClearBtn">Undo</button>
+            </div>
+
+            <p class="upload-consent">
+              By analyzing an image, you agree to our
+              <a href="/privacy" class="inline-link">Privacy Notice</a> and
+              <a href="/terms" class="inline-link">Terms of Use</a>.
+              The app deletes your photo right after prediction &mdash; please don&rsquo;t upload photos of people.
+              For ages 18+ or with a parent or guardian&rsquo;s permission.
+            </p>
+
+            <div class="sample-strip">
+              <div class="sample-strip-header">
+                <div class="sample-strip-label">Example Images</div>
+                <!-- 1. Toggle squash -->
+                <label class="squash-toggle" for="autoAnalyzeToggle">
+                  <input type="checkbox" id="autoAnalyzeToggle" checked />
+                  <span class="squash-track" aria-hidden="true">
+                    <span class="squash-thumb"></span>
+                  </span>
+                  <span class="squash-text">Auto-analyze</span>
+                </label>
+              </div>
+              <div class="sample-thumbs">
+                {% for cat in emotion_categories %}
+                <button
+                  type="button"
+                  class="sample-thumb-btn"
+                  data-sample-src="{{ cat.image }}"
+                  data-sample-name="{{ cat.filename }}"
+                >
+                  <img src="{{ cat.image }}" alt="{{ cat.name }} example dog" />
+                  <span>{{ cat.name }}</span>
+                </button>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Results, Grad-CAM++ & Where the Model Looked -->
+          <div class="panel" id="resultsPanel" aria-live="polite">
+            <div class="results-header">
+              <div>
+                <h3 style="margin-bottom: 2px;">Prediction &amp; Attention Heatmap</h3>
+                <span id="resultSubtitle" style="font-size: 0.82rem; color: var(--text-muted);">
+                  Upload an image or click an example to see the top two classes and where the model looked.
+                </span>
+              </div>
+              <div class="results-header-actions">
+                <!-- 10. Liquid heart -->
+                <button
+                  type="button"
+                  class="liquid-heart-btn"
+                  id="liquidHeartBtn"
+                  aria-pressed="false"
+                  aria-label="Mark attention heatmap as helpful"
+                  title="Mark as helpful"
+                  hidden
+                >
+                  <svg class="liquid-heart-svg" viewBox="0 0 32 30" width="22" height="20" aria-hidden="true">
+                    <defs>
+                      <clipPath id="heartClip">
+                        <path d="M16 27.5C16 27.5 3 19.2 3 9.8C3 5.5 6.4 2.2 10.6 2.2C13.1 2.2 15.1 3.4 16 5.2C16.9 3.4 18.9 2.2 21.4 2.2C25.6 2.2 29 5.5 29 9.8C29 19.2 16 27.5 16 27.5Z" />
+                      </clipPath>
+                    </defs>
+                    <g clip-path="url(#heartClip)">
+                      <rect class="heart-bg-fill" x="0" y="0" width="32" height="30" fill="transparent" />
+                      <path
+                        class="heart-wave"
+                        d="M-16 14 Q -8 10, 0 14 T 16 14 T 32 14 T 48 14 L 48 34 L -16 34 Z"
+                        fill="#D9534F"
+                      />
+                    </g>
+                    <path
+                      class="heart-stroke"
+                      d="M16 27.5C16 27.5 3 19.2 3 9.8C3 5.5 6.4 2.2 10.6 2.2C13.1 2.2 15.1 3.4 16 5.2C16.9 3.4 18.9 2.2 21.4 2.2C25.6 2.2 29 5.5 29 9.8C29 19.2 16 27.5 16 27.5Z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span class="liquid-heart-count" id="liquidHeartLabel">Helpful</span>
+                </button>
+                <span class="status-pill" id="resultStatusBadge">Ready</span>
+              </div>
+            </div>
+
+            <div id="resultDynamicBody"></div>
+
+            <div class="caution-notice" role="note">
+              <p style="margin: 0 0 6px;">
+                <strong>Disclaimer:</strong> {{ disclaimer }}
+              </p>
+              <p style="margin: 0;">
+                <strong>Safety notice:</strong> {{ safety_warning }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Three-Stage Pipeline</span>
+          <h2>How It Works</h2>
+          <p class="lead">
+            Images pass through a dedicated dog check before expression classification and spatial Grad-CAM++ attention mapping.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01 &middot; Verification</span>
+            <h3>Dog Gate Check</h3>
+            <p>
+              A separate ConvNeXt-Tiny dog / not-dog model verifies that a dog is present (99.86% test accuracy) and rejects non-dog uploads before emotion scoring.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-num">02 &middot; Classification</span>
+            <h3>Top-2 Emotion Scoring</h3>
+            <p>
+              A ConvNeXt-Tiny classifier scores Happy, Angry, Sad, and Relaxed expressions and ranks the top two confidence estimates.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-num">03 &middot; Explanation</span>
+            <h3>Grad-CAM++ &amp; Reasoning</h3>
+            <p>
+              Grad-CAM++ maps spatial activations in the final ConvNeXt block and summarizes the top attention regions across a 3&times;3 grid in plain English.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Example Emotion Cards -->
+    <section id="examples" class="band-warm">
+      <div class="container">
+        <div class="examples-top-row">
+          <div class="section-header" style="margin-bottom: 0;">
+            <span class="eyebrow">Example Expressions</span>
+            <h2>Four Classification Categories</h2>
+            <p class="lead">
+              Explore the four expression classes using your example photographs. Click any card to run live prediction and Grad-CAM++ attribution.
+            </p>
+          </div>
+
+          <!-- 8. Search expand -->
+          <div class="search-expand" id="searchExpandBox">
+            <button
+              type="button"
+              class="search-expand-btn"
+              id="searchExpandBtn"
+              aria-label="Search emotion categories or cues"
+              aria-expanded="false"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+              </svg>
+            </button>
+            <input
+              type="search"
+              class="search-expand-input"
+              id="exampleSearchInput"
+              placeholder="Filter emotion or cue (e.g. happy, ears)..."
+              aria-label="Filter emotion categories"
+            />
+          </div>
+        </div>
+
+        <div class="emotions-grid" id="emotionsGrid">
+          {% for cat in emotion_categories %}
+          <!-- 9. Velocity tilt -->
+          <article
+            class="emotion-card tilt-card"
+            data-search-text="{{ cat.name | lower }} {{ cat.cue | lower }}"
+          >
+            <div class="emotion-photo">
+              <img src="{{ cat.image }}" alt="{{ cat.alt }}" />
+            </div>
+            <div class="emotion-body" style="--accent-color: {{ cat.color }};">
+              <div>
+                <div class="emotion-header">
+                  <h3>{{ cat.name }}</h3>
+                  <span class="emotion-count">{{ cat.count }} imgs</span>
+                </div>
+                <p>{{ cat.cue }}</p>
+              </div>
+              <button
+                type="button"
+                class="emotion-test-btn"
+                data-sample-src="{{ cat.image }}"
+                data-sample-name="{{ cat.filename }}"
+              >
+                Analyze {{ cat.name }} Example &rarr;
+              </button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+
+        <p class="search-empty-note" id="searchEmptyNote" hidden>
+          No matching emotion category found. Try searching for <em>happy</em>, <em>angry</em>, <em>sad</em>, <em>relaxed</em>, or facial cues like <em>mouth</em> or <em>eyes</em>.
+        </p>
+
+        <p class="section-footnote">
+          Visual categories reflect patterns learned from static images and do not prove a dog&rsquo;s internal emotional state on their own.
+        </p>
+      </div>
+    </section>
+
+    <!-- Model Evaluation & Datasets -->
+    <section id="research">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Research &amp; Architecture</span>
+          <h2>Built on Experimentation. Evaluated Through Research.</h2>
+          <p class="lead">
+            ConvNeXt-Tiny was selected across iterative experiments on cleaned, nearly balanced datasets, with separate models for dog verification and emotion classification.
+          </p>
+        </div>
+
+        <div class="metrics-grid">
+          {% for m in metrics %}
+          <div class="metric-card">
+            <div class="metric-value">{{ m.value }}</div>
+            <div class="metric-label">{{ m.label }}</div>
+            <div class="metric-detail">{{ m.detail }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <p class="methodology-note">
+          <strong>Evaluation caveat:</strong> Model architecture selection and test-time augmentation (92.75% without TTA vs. 94% with TTA on the same 593-image test split) were evaluated directly on that held-out test set rather than a separate post-selection holdout, so these metrics may be slightly optimistic. Because web-collected dog emotion datasets can also include visually similar photos across splits, treat these numbers as experimental benchmarks.
+        </p>
+
+        <div class="pipeline-box">
+          <svg
+            class="pipeline-svg"
+            viewBox="0 0 960 190"
+            role="img"
+            aria-label="CanineSense pipeline diagram: Input image to Preprocessing, Dog Verification Gate, Emotion Classifier, Top 2 Emotions, and Grad-CAM++ Attention Map"
+          >
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B7A63" />
+              </marker>
+              <marker id="arrowReject" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B84A39" />
+              </marker>
+            </defs>
+
+            <rect x="8" y="28" width="114" height="68" fill="#FFFCF7" stroke="#D3C6B4" rx="8" />
+            <text x="65" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#2B211A">Input Image</text>
+            <text x="65" y="75" text-anchor="middle" font-size="10" fill="#63554B">JPG / PNG / WEBP</text>
+
+            <line x1="122" y1="62" x2="148" y2="62" stroke="#4B7A63" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="152" y="28" width="122" height="68" fill="#FFFCF7" stroke="#D3C6B4" rx="8" />
+            <text x="213" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#2B211A">Preprocessing</text>
+            <text x="213" y="75" text-anchor="middle" font-size="10" fill="#63554B">Reflect-pad 400&times;400</text>
+
+            <line x1="274" y1="62" x2="300" y2="62" stroke="#4B7A63" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="304" y="20" width="166" height="84" fill="#E8F2EC" stroke="#4B7A63" stroke-width="1.5" rx="8" />
+            <text x="387" y="43" text-anchor="middle" font-size="10" font-weight="700" fill="#385E4B">MODEL 1 &middot; DOG GATE</text>
+            <text x="387" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#2B211A">Dog Verification</text>
+            <text x="387" y="81" text-anchor="middle" font-size="10" fill="#63554B">ConvNeXt-Tiny &middot; 99.86%</text>
+
+            <line x1="387" y1="104" x2="387" y2="132" stroke="#B84A39" stroke-width="1.5" marker-end="url(#arrowReject)" />
+            <rect x="317" y="136" width="140" height="42" fill="#FAEBE8" stroke="#B84A39" rx="8" />
+            <text x="387" y="161" text-anchor="middle" font-size="11" font-weight="700" fill="#8F3426">No Dog: Reject</text>
+
+            <line x1="470" y1="62" x2="498" y2="62" stroke="#4B7A63" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="502" y="20" width="172" height="84" fill="#FDF3E1" stroke="#D48822" stroke-width="1.5" rx="8" />
+            <text x="588" y="43" text-anchor="middle" font-size="10" font-weight="700" fill="#935B11">MODEL 2 &middot; CLASSIFIER</text>
+            <text x="588" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#2B211A">Emotion Classifier</text>
+            <text x="588" y="81" text-anchor="middle" font-size="10" fill="#63554B">ConvNeXt-Tiny &middot; 94% TTA</text>
+
+            <line x1="674" y1="62" x2="700" y2="62" stroke="#4B7A63" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="704" y="28" width="114" height="68" fill="#FFFCF7" stroke="#D3C6B4" rx="8" />
+            <text x="761" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#2B211A">Top 2 Emotions</text>
+            <text x="761" y="75" text-anchor="middle" font-size="10" fill="#63554B">Ranked Scores</text>
+
+            <line x1="818" y1="62" x2="844" y2="62" stroke="#4B7A63" stroke-width="1.6" marker-end="url(#arrow)" />
+
+            <rect x="848" y="28" width="104" height="68" fill="#FFFCF7" stroke="#D3C6B4" rx="8" />
+            <text x="900" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#2B211A">Grad-CAM++</text>
+            <text x="900" y="75" text-anchor="middle" font-size="10" fill="#63554B">Map + Reasoning</text>
+          </svg>
+        </div>
+
+        <div class="dataset-summary" id="credits">
+          <div class="dataset-pill-card">
+            <strong>Data &amp; Credits &middot; Emotion Dataset (3,948 Images)</strong>
+            <p>
+              Angry 981 &middot; Happy 992 &middot; Relaxed 991 &middot; Sad 984. Derived from the Dog Emotion dataset by D. Shanbalico; cleaned and published on Kaggle by Mohit Agarwal for educational/research use. Example demo photographs are user-supplied demonstrations.
+            </p>
+          </div>
+          <div class="dataset-pill-card">
+            <strong>Data &amp; Credits &middot; Dog Verification Dataset (25,124 Images)</strong>
+            <p>
+              CC0 Dog vs Not-Dog dataset (public domain CC0 license), kept strictly separate and used unmodified; 5,018 of 5,025 held-out test images classified accurately (7 errors).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">{{ brand }}</div>
+          <p class="footer-text">
+            {{ subtitle }}. {{ central_message }}
+          </p>
+          <p class="footer-text" style="font-size: 0.78rem;">
+            {{ disclaimer }} {{ safety_warning }}
+          </p>
+          <p class="footer-text" style="font-size: 0.78rem; margin-bottom: 0;">
+            Maintained by <strong>{{ owner_name }}</strong> &middot;
+            Contact: <a href="mailto:{{ contact_email }}" class="footer-link">{{ contact_email }}</a>
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-links-row">
+            <a href="/privacy" class="footer-link">Privacy Notice</a>
+            <a href="/terms" class="footer-link">Terms of Use</a>
+            <a href="#credits" class="footer-link">Data &amp; Credits</a>
+            <a href="{{ github_url }}" target="_blank" rel="noopener noreferrer" class="footer-link">
+              GitHub (MIT License) &rarr;
+            </a>
+          </div>
+          <div class="tech-pills">
+            {% for tech in technologies %}
+            <span class="tech-pill">{{ tech }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 {{ owner_name }} &middot; {{ brand }} (MIT License)</span>
+        <span>Experimental Research Project &middot; Not for veterinary or safety decisions</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js?v=2"></script>
+</body>
+</html>

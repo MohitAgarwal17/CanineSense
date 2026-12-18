@@ -17,8 +17,29 @@ import pathlib
 import platform
 from pathlib import Path
 import pickle
+import sys
+import types
 
 import torch
+
+# Compatibility shims for torch.jit.script (missing in some newer PyTorch builds) and Windows (no fcntl)
+# needed when importing fastai.learner in newer Python/PyTorch environments.
+import torch.jit
+
+if not hasattr(torch.jit, "script"):
+    torch.jit.script = lambda obj, *args, **kwargs: obj
+
+if platform.system() == "Windows" and "fcntl" not in sys.modules:
+    try:
+        import fcntl  # noqa: F401
+    except ImportError:
+        _fcntl_shim = types.ModuleType("fcntl")
+        _fcntl_shim.LOCK_EX = 2
+        _fcntl_shim.LOCK_SH = 1
+        _fcntl_shim.LOCK_UN = 8
+        _fcntl_shim.flock = lambda *args, **kwargs: None
+        sys.modules["fcntl"] = _fcntl_shim
+
 from fastai.learner import load_learner
 
 # Fix PosixPath -> WindowsPath for models exported on Linux/Colab

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Notice — {{ brand }}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-paw" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="7" cy="8.5" r="2.2" />
+            <circle cx="12" cy="6.5" r="2.2" />
+            <circle cx="17" cy="8.5" r="2.2" />
+            <circle cx="5" cy="13.5" r="2" />
+            <path d="M12 11c-3.3 0-5.8 2.4-5.8 5.2 0 1.8 1.5 3.1 3.3 2.9 1-.1 1.7-.4 2.5-.4s1.5.3 2.5.4c1.8.2 3.3-1.1 3.3-2.9 0-2.8-2.5-5.2-5.8-5.2z" />
+          </svg>
+        </span>
+        <span>{{ brand }}</span>
+      </a>
+      <a href="/" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.875rem;">
+        &larr; Back to CanineSense
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="legal-page">
+      <div class="container legal-container">
+        <span class="eyebrow">Privacy Notice</span>
+        <h1>How {{ brand }} Handles Your Photos</h1>
+        <p class="lead" style="margin-bottom: 24px;">
+          Last updated: December 2026 &middot; Operated by {{ owner_name }}
+        </p>
+
+        <div class="legal-card">
+          <h2>1. Uploaded Images</h2>
+          <p>
+            When you upload an image for analysis, the application reads the file into temporary processing storage only long enough to run dog verification, emotion classification, and Grad-CAM++ heatmap generation, then deletes the temporary file immediately after sending the response. <strong>The app itself does not store, archive, or reuse your images</strong> for training.
+          </p>
+
+          <h2>2. Please Do Not Upload Photos of People</h2>
+          <p>
+            This tool is built strictly for static photographs of dogs. Please do not upload photographs containing people, identifiable faces, or sensitive personal information.
+          </p>
+
+          <h2>3. Hosting &amp; Rate-Limit Logs</h2>
+          <p>
+            To protect the service from abuse and keep free hosting limits safe, the application checks client IP addresses in short-lived memory for per-minute rate limiting, and our hosting provider (Modal) maintains standard infrastructure access and error logs.
+          </p>
+
+          <h2>4. No Third-Party Trackers or External Font Requests</h2>
+          <p>
+            {{ brand }} does not use advertising cookies, analytics trackers, or external font/script CDNs. All styles, scripts, and example images load directly from this domain.
+          </p>
+
+          <h2>5. Age Requirement &amp; Contact</h2>
+          <p>
+            This demonstration is intended for users aged 18+ or minors using it with a parent or guardian&rsquo;s permission. Questions or removal requests can be sent to
+            <a href="mailto:{{ contact_email }}" class="inline-link">{{ contact_email }}</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
