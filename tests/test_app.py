@@ -44,7 +44,7 @@ def test_homepage_renders_required_content_and_security_headers() -> None:
         'property="og:title"',
         "/privacy",
         "/terms",
-        "singhalmohitraj2@gmail.com",
+        "mohitagarwal2021a@gmail.com",
         "Auto-analyze",
         "Do not use this to judge whether a dog is safe to approach or friendly.",
         "please don&rsquo;t upload photos of people",
