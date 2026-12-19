@@ -156,7 +156,7 @@ This project is licensed under the **PolyForm Noncommercial License 1.0.0**. See
 
 You are free to use, modify, and share this software for personal projects, research, education, and other noncommercial purposes. **Commercial use is not permitted** without a separate license.
 
-For commercial licensing, contact: singhalmohitraj2@gmail.com
+For commercial licensing, contact: mohitagarwal2021a@gmail.com
 
 ### Third-party assets and licensing
 

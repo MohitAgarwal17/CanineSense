@@ -207,7 +207,7 @@ PROJECT_CONTEXT: dict[str, Any] = {
     "brand": "CanineSense",
     "subtitle": "Explainable Dog Emotion Classification",
     "owner_name": "Mohit Agarwal",
-    "contact_email": "singhalmohitraj2@gmail.com",
+    "contact_email": "mohitagarwal2021a@gmail.com",
     "central_message": (
         "Making canine emotion recognition more interpretable through deep "
         "learning and explainable AI."
