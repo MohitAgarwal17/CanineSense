@@ -58,11 +58,11 @@ RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get("CANINESENSE_RATE_WINDOW", "60"))
 
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
-    "img-src 'self' data: blob:; "
+    "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; "
     "style-src 'self' 'unsafe-inline'; "
-    "script-src 'self'; "
+    "script-src 'self' https://www.googletagmanager.com; "
     "font-src 'self'; "
-    "connect-src 'self'; "
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; "
     "frame-ancestors 'none'; "
     "base-uri 'self'; "
     "form-action 'self'"
