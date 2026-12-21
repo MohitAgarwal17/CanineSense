@@ -202,6 +202,16 @@ def run_local_inference(image_path: str) -> dict[str, Any]:
         "message": f"Dog verified. Top predicted class: {top_emotion}.",
     }
 
+# Replaced by modal_app.py in the deployed UI container. In local runs and in
+# tests they stay None, so everything runs in-process exactly as before.
+INFERENCE_RUNNER = None   # callable(image_path) -> dict
+WARMUP_HOOK = None        # callable() -> None
+
+
+def _dispatch_inference(image_path: str) -> dict[str, Any]:
+    """Send the image to the remote runner if one is installed, else run locally."""
+    runner = INFERENCE_RUNNER if INFERENCE_RUNNER is not None else run_local_inference
+    return runner(image_path)
 
 PROJECT_CONTEXT: dict[str, Any] = {
     "brand": "CanineSense",
@@ -382,6 +392,8 @@ def decode_and_verify_image(raw_bytes: bytes) -> tuple[str | None, int, str | No
 
 
 def _models_available() -> bool:
+    if INFERENCE_RUNNER is not None:
+        return True  # the UI container has no .pkl files; inference lives elsewhere
     return (
         (MODELS_DIR / "dog_or_not_convnext_tiny.pkl").is_file()
         and (MODELS_DIR / "emotion_convnext_tiny_94f1_tta.pkl").is_file()
@@ -497,7 +509,7 @@ async def predict_endpoint(request: Request) -> JSONResponse:
             tmp.write(raw_bytes)
             tmp_path = tmp.name
 
-        result = await run_in_threadpool(run_local_inference, tmp_path)
+        result = await run_in_threadpool(_dispatch_inference, tmp_path)
         return JSONResponse(result, status_code=200)
     except Exception:
         logger.exception("Inference failed for uploaded image")
@@ -512,6 +524,17 @@ async def predict_endpoint(request: Request) -> JSONResponse:
         if tmp_path:
             Path(tmp_path).unlink(missing_ok=True)
 
+async def warmup(request: Request) -> JSONResponse:
+    """Wake the inference container in the background (no-op when running locally)."""
+    client_ip = _get_client_ip(request)
+    if check_rate_limit(f"warmup:{client_ip}") is not None:
+        return JSONResponse({"status": "rate_limited"}, status_code=429)
+    if WARMUP_HOOK is not None:
+        try:
+            await run_in_threadpool(WARMUP_HOOK)
+        except Exception:
+            logger.exception("Warm-up request failed")
+    return JSONResponse({"status": "warming"})
 
 routes = [
     Route("/", endpoint=homepage, methods=["GET"]),
@@ -520,6 +543,7 @@ routes = [
     Route("/health", endpoint=health, methods=["GET"]),
     Route("/robots.txt", endpoint=robots, methods=["GET"]),
     Route("/api/predict", endpoint=predict_endpoint, methods=["POST"]),
+    Route("/api/warmup", endpoint=warmup, methods=["POST"]),
     Mount("/static", app=StaticFiles(directory=str(STATIC_DIR)), name="static"),
 ]
 
