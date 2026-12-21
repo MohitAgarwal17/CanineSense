@@ -252,7 +252,7 @@
     resetHeart();
     setStatus("Analyzing…", "amber");
     resultSubtitle.textContent =
-      "Starting model & running analysis (first request after idle can take ~20–30s)…";
+      "Starting model & running analysis (first request after idle can take up to ~20s)…";
     resultDynamicBody.innerHTML = `
       <div class="skeleton-stack" aria-hidden="true">
         <div class="skel-box skel-banner"></div>
