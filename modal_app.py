@@ -89,11 +89,6 @@ class Inference:
         load_emotion_model()
 
     @modal.method()
-    def ping(self) -> str:
-        """Does nothing; calling it just forces the container to boot."""
-        return "warm"
-
-    @modal.method()
     def predict(self, raw_bytes: bytes, suffix: str) -> dict:
         """Receive the verified image bytes, run the pipeline, return the API dict."""
         import tempfile
@@ -138,9 +133,6 @@ def emotion():
         path = Path(image_path)
         return Inference().predict.remote(path.read_bytes(), path.suffix)
 
-    def warmup_hook() -> None:
-        Inference().ping.spawn()
 
     web_module.INFERENCE_RUNNER = remote_runner
-    web_module.WARMUP_HOOK = warmup_hook
     return web_module.app
