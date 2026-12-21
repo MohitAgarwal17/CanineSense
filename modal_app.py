@@ -1,12 +1,11 @@
 """Modal deployment entrypoint for CanineSense.
 
-Serves the full Starlette frontend and live PyTorch/fastai/Grad-CAM++
-inference pipeline as a serverless ASGI app that scales to zero when idle.
+Two serverless pieces:
+  * emotion()          light ASGI app: pages, static files, upload validation
+  * Inference (class)  heavy PyTorch/fastai/Grad-CAM++ pipeline, models loaded once per container
 
-Deploy steps:
-    1. pip install modal
-    2. modal setup
-    3. modal deploy modal_app.py
+Deploy:  modal deploy modal_app.py
+Test:    modal serve modal_app.py
 """
 
 from __future__ import annotations
@@ -15,7 +14,26 @@ import modal
 
 APP_NAME = "CanineSense"
 
-image = (
+# ---------------------------------------------------------------- images
+# Light image: no torch. Everything app.py imports at module top level.
+ui_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install(
+        "starlette==1.10.0",
+        "uvicorn==0.58.0",
+        "jinja2==3.1.6",
+        "python-multipart==0.0.36",
+        "pillow==13.0.0",
+        "numpy==2.4.6",
+    )
+    .add_local_file("app.py", remote_path="/app/app.py")
+    .add_local_dir("templates", remote_path="/app/templates")
+    .add_local_dir("static", remote_path="/app/static")
+)
+
+# Heavy image: your existing image, unchanged. It already contains app.py
+# (needed for run_local_inference), src/, models/, templates/ and static/.
+inference_image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("libgl1", "libglib2.0-0")
     .pip_install(
@@ -44,31 +62,83 @@ image = (
 app = modal.App(APP_NAME)
 
 
-@app.function(
-    image=image,
-    cpu=2.0,
-    memory=3072,          # 3 GB RAM for PyTorch + both ConvNeXt-Tiny models
-    max_containers=4,     # Cost protection: cap concurrent containers during traffic spikes
-    scaledown_window=120, # Keep warm 2 min after last request, then scale to $0
-    min_containers=0,
+# ------------------------------------------------------- heavy: inference
+@app.cls(
+    image=inference_image,
+    cpu=1.5,
+    memory=2560,          # 2.5 GiB; raise to 3072 if the peak-memory print says so
+    max_containers=4,     # cost cap during spikes
+    scaledown_window=120, # stay warm 2 min after the last call, then scale to $0
     timeout=120,
+)
+class Inference:
+    @modal.enter()
+    def load(self):
+        """Runs once when a container boots, before it receives any call."""
+        import os
+        import sys
+
+        if "/app" not in sys.path:
+            sys.path.insert(0, "/app")
+        os.chdir("/app")
+
+        from src.dog_or_not import _get_learner as load_dog_gate
+        from src.emotion import _get_learner as load_emotion_model
+
+        load_dog_gate()
+        load_emotion_model()
+
+    @modal.method()
+    def ping(self) -> str:
+        """Does nothing; calling it just forces the container to boot."""
+        return "warm"
+
+    @modal.method()
+    def predict(self, raw_bytes: bytes, suffix: str) -> dict:
+        """Receive the verified image bytes, run the pipeline, return the API dict."""
+        import tempfile
+        from pathlib import Path
+        from app import run_local_inference
+
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix or ".png") as tmp:
+            tmp.write(raw_bytes)
+            tmp_path = tmp.name
+        try:
+            result = run_local_inference(tmp_path)
+        finally:
+            Path(tmp_path).unlink(missing_ok=True)
+
+        return result
+
+
+# ------------------------------------------------------------ light: web UI
+@app.function(
+    image=ui_image,
+    cpu=0.25,
+    memory=512,
+    max_containers=4,
+    scaledown_window=120,
+    timeout=180,          # must outlast a cold inference boot plus a prediction
 )
 @modal.asgi_app()
 def emotion():
     import os
     import sys
+    from pathlib import Path
 
     if "/app" not in sys.path:
         sys.path.insert(0, "/app")
     os.chdir("/app")
 
-    # Preload both fastai learners during container startup so requests are fast
-    from src.dog_or_not import _get_learner as load_dog_gate
-    from src.emotion import _get_learner as load_emotion_model
+    import app as web_module
 
-    load_dog_gate()
-    load_emotion_model()
+    def remote_runner(image_path: str) -> dict:
+        path = Path(image_path)
+        return Inference().predict.remote(path.read_bytes(), path.suffix)
 
-    from app import app as web_app
+    def warmup_hook() -> None:
+        Inference().ping.spawn()
 
-    return web_app
+    web_module.INFERENCE_RUNNER = remote_runner
+    web_module.WARMUP_HOOK = warmup_hook
+    return web_module.app
