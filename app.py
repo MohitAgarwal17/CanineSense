@@ -207,7 +207,6 @@ def run_local_inference(image_path: str) -> dict[str, Any]:
 # Replaced by modal_app.py in the deployed UI container. In local runs and in
 # tests they stay None, so everything runs in-process exactly as before.
 INFERENCE_RUNNER = None   # callable(image_path) -> dict
-WARMUP_HOOK = None        # callable() -> None
 
 
 def _dispatch_inference(image_path: str) -> dict[str, Any]:
@@ -526,18 +525,6 @@ async def predict_endpoint(request: Request) -> JSONResponse:
         if tmp_path:
             Path(tmp_path).unlink(missing_ok=True)
 
-async def warmup(request: Request) -> JSONResponse:
-    """Wake the inference container in the background (no-op when running locally)."""
-    client_ip = _get_client_ip(request)
-    if check_rate_limit(f"warmup:{client_ip}") is not None:
-        return JSONResponse({"status": "rate_limited"}, status_code=429)
-    if WARMUP_HOOK is not None:
-        try:
-            await run_in_threadpool(WARMUP_HOOK)
-        except Exception:
-            logger.exception("Warm-up request failed")
-    return JSONResponse({"status": "warming"})
-
 routes = [
     Route("/", endpoint=homepage, methods=["GET"]),
     Route("/privacy", endpoint=privacy_page, methods=["GET"]),
@@ -545,7 +532,6 @@ routes = [
     Route("/health", endpoint=health, methods=["GET"]),
     Route("/robots.txt", endpoint=robots, methods=["GET"]),
     Route("/api/predict", endpoint=predict_endpoint, methods=["POST"]),
-    Route("/api/warmup", endpoint=warmup, methods=["POST"]),
     Mount("/static", app=StaticFiles(directory=str(STATIC_DIR)), name="static"),
 ]
 

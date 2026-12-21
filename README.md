@@ -1,11 +1,13 @@
 # CanineSense — Explainable Dog Emotion Classification
 
-**Live demo:** https://mohit17--caninesense-emotion.us-east.modal.run/
-*(The demo runs on serverless containers that sleep when idle. The page loads quickly, and opening it wakes the model container in the background, so the first analysis after a quiet period may still take a few extra seconds.)*
+**Live demo:** [https://mohit17--caninesense-emotion.us-east.modal.run/](https://mohit17--caninesense-emotion.us-east.modal.run/)
+
+*(The demo runs on serverless containers. The web page loads independently of the inference models. The inference container starts only when a prediction is requested. After a period of inactivity, it scales down, so the first analysis after a quiet period may take a few extra seconds while the container starts and loads the models.)*
 
 CanineSense is a two-stage computer vision pipeline. It first checks whether an image contains a dog, then classifies the dog's facial expression (angry / happy / relaxed / sad), and finally shows where the model looked using Grad-CAM++ attention heatmaps.
 
-**Pipeline:** `image → reflect-pad to 400×400 → dog-or-not gate → emotion classifier (top 2) → Grad-CAM++ heatmap + 3×3 attention summary`
+**Pipeline:**
+`image → reflect-pad to 400×400 → dog-or-not gate → emotion classifier (top 2) → Grad-CAM++ heatmap + 3×3 attention summary`
 
 > **Important:** CanineSense is an experimental research project and is not fully accurate. Predictions are estimates from static photos. They do **not** prove a dog's internal emotional state, must not replace advice from a veterinarian or behaviour specialist, and must **never** be used to decide whether a dog is safe to approach.
 
@@ -15,7 +17,7 @@ CanineSense is a two-stage computer vision pipeline. It first checks whether an 
 | ----- | ------------ | ------ | ----- |
 | Dog-or-Not gate | ConvNeXt-Tiny (fastai + timm) | Test accuracy | 99.86% (5,018 of 5,025 images) |
 | Emotion classifier | ConvNeXt-Tiny (fastai + timm), two-phase fine-tune | Test accuracy, no TTA | 92.75% (550 of 593 images) |
-| Emotion classifier | same, with test-time augmentation (TTA) | Test accuracy / weighted F1 (4 classes) | 94% / 0.94 |
+| Emotion classifier | Same, with test-time augmentation (TTA) | Test accuracy / weighted F1 (4 classes) | 94% / 0.94 |
 
 All figures come from a single held-out test split of each dataset. Real-world photos (different lighting, breeds, crops, or mixed expressions) may perform noticeably worse. See the notebooks for the exact training and evaluation protocol.
 
@@ -23,8 +25,8 @@ Both models are trained with fastai's `vision_learner` on timm's `convnext_tiny`
 
 ## Datasets
 
-- **Dog vs Not-Dog** (25,124 images): [`danielshanbalico/dog-vs-not-dog`](https://www.kaggle.com/datasets/danielshanbalico/dog-vs-not-dog) on Kaggle. Trains the gate that rejects non-dog uploads. See the dataset page for its license.
-- **Dog Emotion (cleaned)** (3,948 images: angry 981, happy 992, relaxed 991, sad 984): [`mohitagarwal17/dog-emotion-datasetcleaned-version`](https://www.kaggle.com/datasets/mohitagarwal17/dog-emotion-datasetcleaned-version) on Kaggle, curated and maintained by the author.
+- **Dog vs Not-Dog** (25,124 images): [danielshanbalico/dog-vs-not-dog](https://www.kaggle.com/datasets/danielshanbalico/dog-vs-not-dog) on Kaggle. Trains the gate that rejects non-dog uploads. See the dataset page for its license.
+- **Dog Emotion (cleaned)** (3,948 images: angry 981, happy 992, relaxed 991, sad 984): [mohitagarwal17/dog-emotion-datasetcleaned-version](https://www.kaggle.com/datasets/mohitagarwal17/dog-emotion-datasetcleaned-version) on Kaggle, curated and maintained by the author.
 
 ## Explainability
 
@@ -37,7 +39,8 @@ The app is built with Starlette and Jinja2.
 - Upload a JPG, PNG, or WEBP photo (up to 10 MB), or click one of the example images.
 - See the dog-verification result, the top two predicted expressions with confidence scores, the Grad-CAM++ overlay, and the 3×3 attention summary.
 - Upload checks, rate limiting, and security headers are implemented in `app.py`.
-- Opening the page sends a small background request (`POST /api/warmup`) that wakes the inference container so analysis is fast by the time a photo is chosen. It sends no user data and is rate limited.
+- The lightweight web function handles page requests and upload validation independently of the inference container.
+- The inference container starts on demand when a valid prediction request reaches `/api/predict`. Visiting the homepage or browsing the website does not start the inference container.
 
 ### Privacy and limitations
 
@@ -48,8 +51,8 @@ The app is built with Starlette and Jinja2.
 
 ## Repository structure
 
-```
-app.py                Starlette web app (routes, upload validation, /api/predict, /api/warmup)
+```text
+app.py                Starlette web app (routes, upload validation, /api/predict)
 modal_app.py          Modal entrypoint: light web function + heavy inference class
 Dockerfile            Container build (port 7860)
 requirements.txt      Pinned runtime dependencies
@@ -64,7 +67,6 @@ static/               CSS, JavaScript, and images (including example photos)
 tests/                Automated pytest suite
 models/               NOT committed: place the .pkl files here (see below)
 ```
-
 
 ## Setup
 
@@ -108,7 +110,6 @@ Skip the CPU-only PyTorch installation command above and run:
 python -m pip install -r requirements.txt
 ```
 
-
 ### Model weights
 
 The weights are not stored in the git history. Download `dog_or_not_convnext_tiny.pkl` and `emotion_convnext_tiny_94f1_tta.pkl` from the [latest GitHub Release](https://github.com/MohitAgarwal17/CanineSense/releases) and put both in the `models/` folder.
@@ -121,7 +122,7 @@ The weights are not stored in the git history. Download `dog_or_not_convnext_tin
 python app.py
 ```
 
-Open http://127.0.0.1:8000. Set the `PORT` environment variable to use another port.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Set the `PORT` environment variable to use another port.
 
 Quick CLI check of the pipeline: `python test_setup.py`
 
@@ -136,7 +137,16 @@ Some tests run live inference and need the model files in `models/`.
 
 ## Deployment
 
-**Modal (serverless):** `modal_app.py` defines two pieces that both scale to zero when idle: a light web function (0.25 CPU, 512 MiB, no PyTorch) that serves the pages and validates uploads, and an `Inference` class (1.5 CPU, 2.5 GiB) that preloads both models once per container boot and runs the pipeline. Invalid uploads are rejected by the light function without waking the inference container. Check Modal's current pricing and set a spend limit in your workspace billing settings.
+**Modal (serverless):** `modal_app.py` defines two separate components:
+
+- **Web function:** A lightweight function (0.25 CPU, 512 MiB, no PyTorch) that serves pages, static files, and validates uploads. It has `min_containers=1` to keep at least one web container available for responsive page loading.
+- **Inference class:** A separate function (1.5 CPU, 2.5 GiB) that loads both models once per container startup and runs predictions. It starts on demand when a valid prediction request is dispatched through `/api/predict`. It has no minimum containers configured, allowing it to scale down to zero when idle.
+
+The inference class uses a 120-second scaledown window, meaning it can remain warm for two minutes after its last call before scaling down. Subsequent predictions during that period can reuse the existing container.
+
+Invalid uploads are rejected by the lightweight web function without starting the inference container. Visiting the homepage, browsing the website, or uploading an image without requesting analysis does not start inference.
+
+Check Modal's current pricing and set a spend limit in your workspace billing settings.
 
 ```bash
 pip install modal
@@ -144,7 +154,7 @@ modal setup
 modal deploy modal_app.py
 ```
 
-**Docker:** put the model files in `models/` first, because the build copies them into the image.
+**Docker:** Put the model files in `models/` first, because the build copies them into the image.
 
 ```bash
 docker build -t caninesense .

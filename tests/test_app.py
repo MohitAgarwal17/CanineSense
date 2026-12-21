@@ -195,5 +195,4 @@ def test_predict_runs_real_inference_with_gradcam_and_attention_summary() -> Non
 
 def test_warmup_is_safe_without_modal() -> None:
     response = client.post("/api/warmup")
-    assert response.status_code == 200
-    assert response.json()["status"] == "warming"
+    assert response.status_code == 404
