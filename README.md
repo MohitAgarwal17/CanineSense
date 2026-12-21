@@ -1,7 +1,7 @@
 # CanineSense — Explainable Dog Emotion Classification
 
 **Live demo:** https://mohit17--caninesense-emotion.us-east.modal.run/
-*(The demo runs on a serverless container that sleeps when idle, so the first request may take a while.)*
+*(The demo runs on serverless containers that sleep when idle. The page loads quickly, and opening it wakes the model container in the background, so the first analysis after a quiet period may still take a few extra seconds.)*
 
 CanineSense is a two-stage computer vision pipeline. It first checks whether an image contains a dog, then classifies the dog's facial expression (angry / happy / relaxed / sad), and finally shows where the model looked using Grad-CAM++ attention heatmaps.
 
@@ -37,6 +37,7 @@ The app is built with Starlette and Jinja2.
 - Upload a JPG, PNG, or WEBP photo (up to 10 MB), or click one of the example images.
 - See the dog-verification result, the top two predicted expressions with confidence scores, the Grad-CAM++ overlay, and the 3×3 attention summary.
 - Upload checks, rate limiting, and security headers are implemented in `app.py`.
+- Opening the page sends a small background request (`POST /api/warmup`) that wakes the inference container so analysis is fast by the time a photo is chosen. It sends no user data and is rate limited.
 
 ### Privacy and limitations
 
@@ -48,8 +49,8 @@ The app is built with Starlette and Jinja2.
 ## Repository structure
 
 ```
-app.py                Starlette web app (routes, upload validation, /api/predict)
-modal_app.py          Modal serverless deployment entrypoint
+app.py                Starlette web app (routes, upload validation, /api/predict, /api/warmup)
+modal_app.py          Modal entrypoint: light web function + heavy inference class
 Dockerfile            Container build (port 7860)
 requirements.txt      Pinned runtime dependencies
 requirements-dev.txt  Test dependencies
@@ -135,7 +136,7 @@ Some tests run live inference and need the model files in `models/`.
 
 ## Deployment
 
-**Modal (serverless):** `modal_app.py` defines a 2 vCPU / 3 GB container that preloads both models and scales to zero when idle. Check Modal's current pricing and set a spend limit in your workspace billing settings.
+**Modal (serverless):** `modal_app.py` defines two pieces that both scale to zero when idle: a light web function (0.25 CPU, 512 MiB, no PyTorch) that serves the pages and validates uploads, and an `Inference` class (1.5 CPU, 2.5 GiB) that preloads both models once per container boot and runs the pipeline. Invalid uploads are rejected by the light function without waking the inference container. Check Modal's current pricing and set a spend limit in your workspace billing settings.
 
 ```bash
 pip install modal
