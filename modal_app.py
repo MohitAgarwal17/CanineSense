@@ -67,7 +67,7 @@ app = modal.App(APP_NAME)
     image=inference_image,
     cpu=1.5,
     memory=2560,          # 2.5 GiB; raise to 3072 if the peak-memory print says so
-    max_containers=4,     # cost cap during spikes
+    max_containers=3,     # cost cap during spikes
     scaledown_window=120, # stay warm 2 min after the last call, then scale to $0
     timeout=120,
 )
@@ -116,10 +116,12 @@ class Inference:
     image=ui_image,
     cpu=0.25,
     memory=512,
-    max_containers=4,
+    min_containers=1,
+    max_containers=3,
     scaledown_window=120,
     timeout=180,          # must outlast a cold inference boot plus a prediction
 )
+@modal.concurrent(max_inputs=8)
 @modal.asgi_app()
 def emotion():
     import os
