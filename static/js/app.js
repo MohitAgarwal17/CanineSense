@@ -730,7 +730,3 @@
 
   renderIdleState();
 })();
-
-// Wake the inference container in the background while the visitor reads the page.
-// Failure is harmless, so errors are ignored.
-fetch('/api/warmup', { method: 'POST', keepalive: true }).catch(() => {});
