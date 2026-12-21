@@ -40,7 +40,7 @@
         <div class="legal-card">
           <h2>1. Uploaded Images</h2>
           <p>
-            When you upload an image for analysis, the application reads the file into temporary processing storage only long enough to run dog verification, emotion classification, and Grad-CAM++ heatmap generation, then deletes the temporary file immediately after sending the response. <strong>The app itself does not store, archive, or reuse your images</strong> for training.
+            When you upload an image for analysis, the application reads the file into temporary processing storage only long enough to run dog verification, emotion classification, and Grad-CAM++ heatmap generation, then deletes the temporary file immediately after sending the response. The image is passed between the app&rsquo;s own hosting containers on Modal for processing and is never sent to Google or any other third party. <strong>The app itself does not store, archive, or reuse your images</strong> for training.
           </p>
 
           <h2>2. Please Do Not Upload Photos of People</h2>
@@ -50,12 +50,17 @@
 
           <h2>3. Hosting &amp; Rate-Limit Logs</h2>
           <p>
-            To protect the service from abuse and keep free hosting limits safe, the application checks client IP addresses in short-lived memory for per-minute rate limiting, and our hosting provider (Modal) maintains standard infrastructure access and error logs.
+            To protect the service from abuse and keep free hosting limits safe, the application checks client IP addresses in short-lived memory for per-minute rate limiting, and our hosting provider (Modal) maintains standard infrastructure access and error logs. When you open the page, your browser also sends a small background request that wakes the analysis server so results are faster; it contains no personal data or images.
           </p>
 
-          <h2>4. No Third-Party Trackers or External Font Requests</h2>
+          <h2>4. Analytics (Google Analytics 4)</h2>
           <p>
-            {{ brand }} does not use advertising cookies, analytics trackers, or external font/script CDNs. All styles, scripts, and example images load directly from this domain.
+            {{ brand }} uses Google Analytics 4 to count visits and understand how the site is used. When you open the site, your browser loads a script from Google (googletagmanager.com) and sends usage data such as pages viewed, approximate location (country or city level), device and browser type, and referring site to Google Analytics. Google Analytics sets cookies in your browser to tell visits apart. <strong>Your photos, file names, and analysis results are never sent to Google Analytics.</strong> The site does not use advertising cookies. All styles, fonts, and example images load directly from this domain.
+          </p>
+          <p>
+            You can block this by using a browser or extension that blocks analytics scripts, or by installing the
+            <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" class="inline-link">Google Analytics opt-out browser add-on</a>.
+            See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" class="inline-link">how Google uses data from sites that use its services</a> for more information.
           </p>
 
           <h2>5. Age Requirement &amp; Contact</h2>
