@@ -366,6 +366,8 @@ def decode_and_verify_image(raw_bytes: bytes) -> tuple[str | None, int, str | No
                     415,
                     None,
                 )
+            if im.width * im.height > Image.MAX_IMAGE_PIXELS:
+                raise Image.DecompressionBombError("too many pixels")
             im.verify()
 
         # Re-open after verify() to force pixel decoding and catch truncated streams/bombs.
