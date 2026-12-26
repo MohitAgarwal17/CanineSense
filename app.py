@@ -92,9 +92,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 
 def _get_client_ip(request: Request) -> str:
-    forwarded_for = request.headers.get("x-forwarded-for", "").strip()
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
+    # Not X-Forwarded-For: the sender can write anything there. Modal sets client.host.
+    # shortcut: per-container counts and buckets are never dropped; use a shared store if abused
     if request.client and request.client.host:
         return request.client.host
     return "unknown"
