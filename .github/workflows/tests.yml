@@ -1,0 +1,19 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements-dev.txt
+      - run: |
+          url=https://github.com/${{ github.repository }}/releases/download/v1.0-models
+          mkdir -p models
+          for f in dog_or_not_convnext_tiny.pkl emotion_convnext_tiny_94f1_tta.pkl; do
+            curl -fsSL -o models/$f $url/$f
+          done
+      - run: python -m pytest -q
