@@ -84,56 +84,6 @@
     });
   }
 
-  // --- 8. Search expand ---
-  const searchExpandBox = document.getElementById("searchExpandBox");
-  const searchExpandBtn = document.getElementById("searchExpandBtn");
-  const exampleSearchInput = document.getElementById("exampleSearchInput");
-  const emotionsGrid = document.getElementById("emotionsGrid");
-  const searchEmptyNote = document.getElementById("searchEmptyNote");
-
-  if (searchExpandBox && searchExpandBtn && exampleSearchInput && emotionsGrid) {
-    function openSearch() {
-      searchExpandBox.classList.add("is-expanded");
-      searchExpandBtn.setAttribute("aria-expanded", "true");
-      exampleSearchInput.focus();
-    }
-
-    searchExpandBtn.addEventListener("click", () => {
-      if (!searchExpandBox.classList.contains("is-expanded")) {
-        openSearch();
-      } else if (!exampleSearchInput.value.trim()) {
-        searchExpandBox.classList.remove("is-expanded");
-        searchExpandBtn.setAttribute("aria-expanded", "false");
-      } else {
-        exampleSearchInput.focus();
-      }
-    });
-
-    exampleSearchInput.addEventListener("input", () => {
-      const q = exampleSearchInput.value.trim().toLowerCase();
-      const cards = emotionsGrid.querySelectorAll(".emotion-card");
-      let visibleCount = 0;
-
-      cards.forEach((card) => {
-        const hay = card.dataset.searchText || "";
-        const match = !q || hay.includes(q);
-        card.hidden = !match;
-        if (match) visibleCount += 1;
-      });
-
-      if (searchEmptyNote) {
-        searchEmptyNote.hidden = visibleCount > 0;
-      }
-    });
-
-    exampleSearchInput.addEventListener("blur", () => {
-      if (!exampleSearchInput.value.trim()) {
-        searchExpandBox.classList.remove("is-expanded");
-        searchExpandBtn.setAttribute("aria-expanded", "false");
-      }
-    });
-  }
-
   // --- 1. Toggle squash ---
   const autoAnalyzeToggle = document.getElementById("autoAnalyzeToggle");
   if (autoAnalyzeToggle) {
@@ -148,19 +98,6 @@
       void label.offsetWidth;
       label.classList.add("is-squashing");
       setTimeout(() => label.classList.remove("is-squashing"), 360);
-    });
-  }
-
-  // --- 10. Liquid heart ---
-  const liquidHeartBtn = document.getElementById("liquidHeartBtn");
-  const liquidHeartLabel = document.getElementById("liquidHeartLabel");
-  if (liquidHeartBtn) {
-    liquidHeartBtn.addEventListener("click", () => {
-      const liked = liquidHeartBtn.classList.toggle("is-liked");
-      liquidHeartBtn.setAttribute("aria-pressed", String(liked));
-      if (liquidHeartLabel) {
-        liquidHeartLabel.textContent = liked ? "Helpful!" : "Helpful";
-      }
     });
   }
 
@@ -218,14 +155,6 @@
     if (active) analyzeBtn.style.transform = "";
   }
 
-  function resetHeart() {
-    if (!liquidHeartBtn) return;
-    liquidHeartBtn.hidden = true;
-    liquidHeartBtn.classList.remove("is-liked");
-    liquidHeartBtn.setAttribute("aria-pressed", "false");
-    if (liquidHeartLabel) liquidHeartLabel.textContent = "Helpful";
-  }
-
   function hideUndoBanner() {
     if (undoClearBanner) undoClearBanner.hidden = true;
     undoSnapshot = null;
@@ -233,7 +162,6 @@
 
   function renderIdleState() {
     lastPayload = null;
-    resetHeart();
     setStatus("Ready");
     resultSubtitle.textContent =
       "Upload a dog photograph or click any example image to run classification.";
@@ -249,7 +177,6 @@
 
   // --- 5. Skeleton handoff ---
   function renderSkeletonState() {
-    resetHeart();
     setStatus("Analyzing…", "amber");
     resultSubtitle.textContent =
       "Starting model & running analysis (first request after idle can take up to ~20s)…";
@@ -269,7 +196,6 @@
 
   function renderErrorState(title, message, statusLabel = "Error") {
     lastPayload = null;
-    resetHeart();
     setStatus(statusLabel, "danger");
     resultSubtitle.textContent = "Request could not be completed.";
     resultDynamicBody.innerHTML = `
@@ -282,7 +208,6 @@
 
   function renderNoDogState(payload) {
     lastPayload = payload;
-    resetHeart();
     setStatus("No Dog Found", "danger");
     resultSubtitle.textContent = "Rejected by Stage 1 dog verification gate.";
     resultDynamicBody.innerHTML = `
@@ -341,7 +266,6 @@
     const summaryText = payload.attention_summary || payload.reasoning;
 
     setStatus("Dog Verified", "sage");
-    if (liquidHeartBtn) liquidHeartBtn.hidden = false;
     resultSubtitle.textContent =
       payload.message || "Top two category estimates and Grad-CAM++ attention heatmap.";
 

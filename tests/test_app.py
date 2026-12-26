@@ -52,8 +52,6 @@ def test_homepage_renders_required_content_and_security_headers() -> None:
         "btn-magnetic",
         "btn-progress",
         "squash-toggle",
-        "search-expand",
-        "liquid-heart-btn",
         "tilt-card",
         "origin-menu",
         "PolyForm Noncommercial 1.0.0",
