@@ -92,9 +92,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 
 def _get_client_ip(request: Request) -> str:
-    forwarded_for = request.headers.get("x-forwarded-for", "").strip()
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
+    # Not X-Forwarded-For: the sender can write anything there. Modal sets client.host.
+    # shortcut: per-container counts and buckets are never dropped; use a shared store if abused
     if request.client and request.client.host:
         return request.client.host
     return "unknown"
@@ -133,14 +132,10 @@ def _encode_rgb_png_data_uri(rgb_array: np.ndarray) -> str:
 
 def _encode_padded_original_data_uri(image_path: str) -> str:
     """Encode the 400x400 reflect-padded input image so it aligns 1:1 with Grad-CAM++."""
-    from src.preprocessing import pad_to_square_resize
+    from src.preprocessing import open_upright, pad_to_square_resize
 
-    with Image.open(image_path) as im:
-        padded = pad_to_square_resize(im.convert("RGB"))
-        buf = io.BytesIO()
-        padded.save(buf, format="PNG")
-        encoded = base64.b64encode(buf.getvalue()).decode("ascii")
-        return f"data:image/png;base64,{encoded}"
+    padded = pad_to_square_resize(open_upright(image_path))
+    return _encode_rgb_png_data_uri(np.array(padded))
 
 
 def run_local_inference(image_path: str) -> dict[str, Any]:
@@ -243,12 +238,12 @@ PROJECT_CONTEXT: dict[str, Any] = {
     ],
     "metrics": [
         {
-            "label": "Emotion accuracy (no TTA)",
+            "label": "Emotion accuracy (live app)",
             "value": "92.75%",
             "detail": "550 of 593 test images",
         },
         {
-            "label": "Emotion accuracy (with TTA)",
+            "label": "Emotion accuracy (offline, TTA)",
             "value": "94%",
             "detail": "Same test set, with TTA",
         },
@@ -371,6 +366,8 @@ def decode_and_verify_image(raw_bytes: bytes) -> tuple[str | None, int, str | No
                     415,
                     None,
                 )
+            if im.width * im.height > Image.MAX_IMAGE_PIXELS:
+                raise Image.DecompressionBombError("too many pixels")
             im.verify()
 
         # Re-open after verify() to force pixel decoding and catch truncated streams/bombs.
@@ -463,6 +460,14 @@ async def predict_endpoint(request: Request) -> JSONResponse:
             status_code=400,
         )
 
+    # Check before form() reads the body. Browsers always send Content-Length.
+    length = request.headers.get("content-length", "")
+    if not length.isdigit() or int(length) > MAX_UPLOAD_BYTES + 64 * 1024:
+        return JSONResponse(
+            {"error": "file_too_large", "message": "File exceeds the 10 MB upload limit."},
+            status_code=413,
+        )
+
     form = await request.form()
     upload = form.get("file")
     if upload is None or not hasattr(upload, "read"):
@@ -490,7 +495,9 @@ async def predict_endpoint(request: Request) -> JSONResponse:
             status_code=413,
         )
 
-    img_err, img_status, canonical_ext = decode_and_verify_image(raw_bytes)
+    img_err, img_status, canonical_ext = await run_in_threadpool(
+        decode_and_verify_image, raw_bytes
+    )
     if img_err:
         err_code = "file_too_large" if img_status == 413 else "unsupported_file"
         return JSONResponse({"error": err_code, "message": img_err}, status_code=img_status)

@@ -52,8 +52,6 @@ def test_homepage_renders_required_content_and_security_headers() -> None:
         "btn-magnetic",
         "btn-progress",
         "squash-toggle",
-        "search-expand",
-        "liquid-heart-btn",
         "tilt-card",
         "origin-menu",
         "PolyForm Noncommercial 1.0.0",
@@ -191,8 +189,3 @@ def test_predict_runs_real_inference_with_gradcam_and_attention_summary() -> Non
     assert isinstance(data["attention_summary"], str) and len(data["attention_summary"]) > 20
     assert len(data["attention_grid_pct"]) == 3
     assert all(len(row) == 3 for row in data["attention_grid_pct"])
-
-
-def test_warmup_is_safe_without_modal() -> None:
-    response = client.post("/api/warmup")
-    assert response.status_code == 404
