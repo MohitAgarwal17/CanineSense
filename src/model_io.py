@@ -47,7 +47,8 @@ if platform.system() == "Windows":
     pathlib.PosixPath = pathlib.WindowsPath
 
 
-# Robust unpickler fallback for missing 'Resolver' objects exported by timm
+# Stubs plum's Resolver, saved inside the .pkl files. The app only calls learn.model;
+# learn.predict() and learn.tta() do not work with these exports.
 class _PatchedUnpickler(pickle.Unpickler):
     def find_class(self, module, name):
         if name == "Resolver":
