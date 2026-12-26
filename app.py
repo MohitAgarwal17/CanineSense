@@ -495,7 +495,9 @@ async def predict_endpoint(request: Request) -> JSONResponse:
             status_code=413,
         )
 
-    img_err, img_status, canonical_ext = decode_and_verify_image(raw_bytes)
+    img_err, img_status, canonical_ext = await run_in_threadpool(
+        decode_and_verify_image, raw_bytes
+    )
     if img_err:
         err_code = "file_too_large" if img_status == 413 else "unsupported_file"
         return JSONResponse({"error": err_code, "message": img_err}, status_code=img_status)
