@@ -458,6 +458,14 @@ async def predict_endpoint(request: Request) -> JSONResponse:
             status_code=400,
         )
 
+    # Check before form() reads the body. Browsers always send Content-Length.
+    length = request.headers.get("content-length", "")
+    if not length.isdigit() or int(length) > MAX_UPLOAD_BYTES + 64 * 1024:
+        return JSONResponse(
+            {"error": "file_too_large", "message": "File exceeds the 10 MB upload limit."},
+            status_code=413,
+        )
+
     form = await request.form()
     upload = form.get("file")
     if upload is None or not hasattr(upload, "read"):
