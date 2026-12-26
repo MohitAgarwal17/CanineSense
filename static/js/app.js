@@ -506,6 +506,7 @@
   }
 
   function loadSelectedFile(file) {
+    if (isAnalyzing) return; // or the old result lands under the new photo
     const err = validateClientFile(file);
     if (err) {
       clearUploadState(false, false);
