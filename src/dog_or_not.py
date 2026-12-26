@@ -28,7 +28,7 @@ def predict_dog_or_not(image_path) -> dict:
     """Returns {'is_dog': bool, 'label': str, 'confidence': float 0-100}."""
     learn = _get_learner()
     model = learn.model.eval()
-    _, input_tensor = load_and_preprocess(image_path)
+    _, input_tensor = load_and_preprocess(image_path, size=264)
 
     with torch.no_grad():
         logits = model(input_tensor)
