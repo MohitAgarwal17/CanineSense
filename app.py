@@ -239,12 +239,12 @@ PROJECT_CONTEXT: dict[str, Any] = {
     ],
     "metrics": [
         {
-            "label": "Emotion accuracy (no TTA)",
+            "label": "Emotion accuracy (live app)",
             "value": "92.75%",
             "detail": "550 of 593 test images",
         },
         {
-            "label": "Emotion accuracy (with TTA)",
+            "label": "Emotion accuracy (offline, TTA)",
             "value": "94%",
             "detail": "Same test set, with TTA",
         },
