@@ -41,17 +41,7 @@ inference_image = (
         "torchvision==0.23.0",
         index_url="https://download.pytorch.org/whl/cpu",
     )
-    .pip_install(
-        "starlette==1.10.0",
-        "uvicorn==0.58.0",
-        "jinja2==3.1.6",
-        "python-multipart==0.0.36",
-        "pillow==13.0.0",
-        "numpy==2.4.6",
-        "fastai==2.8.12",
-        "timm==1.0.32",
-        "grad-cam==1.5.7",
-    )
+    .pip_install_from_requirements("requirements.txt")
     .add_local_file("app.py", remote_path="/app/app.py")
     .add_local_dir("src", remote_path="/app/src", ignore=["__pycache__"])
     .add_local_dir("models", remote_path="/app/models")
