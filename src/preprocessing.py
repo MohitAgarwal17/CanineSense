@@ -2,9 +2,8 @@
 Shared image preprocessing for training and inference.
 
 This is the single source of truth for how an image becomes a model input.
-Both training notebooks and every inference path (batch eval, single-image
-predict, Grad-CAM) must use pad_to_square_resize() here -- do not
-reimplement it elsewhere. An earlier version of this project had a
+The training notebooks use fastai's Resize(400, pad, reflection); every
+inference path must use pad_to_square_resize() here, which reproduces it. An earlier version of this project had a
 production-inference path that padded with black + resized to 448, while
 training used reflect-padding + 400 -- that mismatch silently hurt accuracy.
 Don't reintroduce it.

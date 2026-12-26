@@ -263,7 +263,7 @@
 
     const originalSrc = payload.preprocessed_image || currentObjectUrl;
     const gradcamSrc = payload.gradcam_image;
-    const summaryText = payload.attention_summary || payload.reasoning;
+    const summaryText = payload.attention_summary;
 
     setStatus("Dog Verified", "sage");
     resultSubtitle.textContent =

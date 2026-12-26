@@ -45,16 +45,6 @@ def get_content_box(image_path) -> tuple[int, int, int, int]:
     return content_box(open_upright(image_path).size)
 
 
-def padding_attention_fraction(grayscale_cam: np.ndarray, box: tuple[int, int, int, int]) -> float:
-    """Fraction (0-1) of total heat that landed on mirrored padding. Useful for the bias analysis."""
-    total = grayscale_cam.sum()
-    if total == 0:
-        return 0.0
-    left, top, right, bottom = box
-    inside = grayscale_cam[top:bottom, left:right].sum()
-    return float(1.0 - inside / total)
-
-
 def generate_gradcam(image_path, learn, class_idx: int):
     """Runs Grad-CAM++ for a given image and target class.
 

@@ -124,7 +124,7 @@ python app.py
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Set the `PORT` environment variable to use another port.
 
-Quick CLI check of the pipeline: `python test_setup.py`
+Quick CLI check of the pipeline: `python test_setup.py path/to/dog.jpg`
 
 ## Tests
 
