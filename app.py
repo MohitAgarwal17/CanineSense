@@ -133,14 +133,10 @@ def _encode_rgb_png_data_uri(rgb_array: np.ndarray) -> str:
 
 def _encode_padded_original_data_uri(image_path: str) -> str:
     """Encode the 400x400 reflect-padded input image so it aligns 1:1 with Grad-CAM++."""
-    from src.preprocessing import pad_to_square_resize
+    from src.preprocessing import open_upright, pad_to_square_resize
 
-    with Image.open(image_path) as im:
-        padded = pad_to_square_resize(im.convert("RGB"))
-        buf = io.BytesIO()
-        padded.save(buf, format="PNG")
-        encoded = base64.b64encode(buf.getvalue()).decode("ascii")
-        return f"data:image/png;base64,{encoded}"
+    padded = pad_to_square_resize(open_upright(image_path))
+    return _encode_rgb_png_data_uri(np.array(padded))
 
 
 def run_local_inference(image_path: str) -> dict[str, Any]:

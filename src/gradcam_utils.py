@@ -8,12 +8,11 @@ alongside the raw heatmap.
 from __future__ import annotations
 
 import numpy as np
-from PIL import Image
 from pytorch_grad_cam import GradCAMPlusPlus
 from pytorch_grad_cam.utils.image import show_cam_on_image
 from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
 
-from .preprocessing import content_box, load_and_preprocess
+from .preprocessing import content_box, load_and_preprocess, open_upright
 
 # Purely positional labels. The 3x3 grid is a rough spatial summary of the photo;
 # a cell is only "nose" or "ears" if the face happens to fill the frame, so we
@@ -43,8 +42,7 @@ def get_content_box(image_path) -> tuple[int, int, int, int]:
     Reads only the image size (not the pixels), then asks preprocessing where
     the padding starts, so it always matches what the model actually saw.
     """
-    with Image.open(image_path) as im:
-        return content_box(im.size)
+    return content_box(open_upright(image_path).size)
 
 
 def padding_attention_fraction(grayscale_cam: np.ndarray, box: tuple[int, int, int, int]) -> float:

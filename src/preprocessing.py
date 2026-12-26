@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 IMG_SIZE = 400
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
@@ -55,6 +55,12 @@ def pad_to_square_resize(img: Image.Image, size: int = IMG_SIZE) -> Image.Image:
     arr = np.pad(arr, ((top, bottom), (left, right), (0, 0)), mode="reflect")
     return Image.fromarray(arr)
 
+def open_upright(image_path) -> Image.Image:
+    """Open as RGB, rotated the way the phone's EXIF tag says."""
+    with Image.open(image_path) as im:
+        return ImageOps.exif_transpose(im).convert("RGB")
+
+
 def load_and_preprocess(image_path, size: int = IMG_SIZE):
     """Load an image from disk and return (raw_np_0to1, normalized_tensor).
 
@@ -63,7 +69,7 @@ def load_and_preprocess(image_path, size: int = IMG_SIZE):
                     Grad-CAM overlays.
     normalized_tensor : torch tensor [1, 3, size, size], model-ready input.
     """
-    pil_img = Image.open(image_path).convert("RGB")
+    pil_img = open_upright(image_path)
     processed = pad_to_square_resize(pil_img, size)
 
     img_np = np.array(processed).astype(np.float32) / 255.0
